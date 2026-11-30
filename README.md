@@ -194,20 +194,6 @@ docker-compose.yml   api + postgres:16
 requests.http    coleção de chamadas
 ```
 
-## Fluxo de trabalho Git
-
-- Uma fase por vez, em branch própria: `chore/fase-0-repo`, `feat/fase-1-sql`,
-  `feat/fase-2-docker`, `feat/fase-3-api`, `feat/fase-4-relatorios`,
-  `docs/fase-5-entrega`.
-- Commits pequenos em Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`,
-  `refactor:`, `build:`).
-- Ao final de cada fase, com confirmação: merge em `main` com `--no-ff` e
-  exclusão da branch.
-- Antes de cada commit: `git status` para garantir que `target/`, `.env` e
-  arquivos de IDE não entram.
-- Sem push, sem `--force` e sem reescrita de histórico.
-- Versão final: tag anotada `v1.0.0`.
-
 ## Diagramas
 
 `docs/modelo.dbml` é a fonte da verdade do modelo e pode ser importado no
