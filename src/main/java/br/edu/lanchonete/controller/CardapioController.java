@@ -1,9 +1,8 @@
 package br.edu.lanchonete.controller;
 
 import br.edu.lanchonete.dto.CardapioRequest;
-import br.edu.lanchonete.exception.ResourceNotFoundException;
 import br.edu.lanchonete.model.CardapioItem;
-import br.edu.lanchonete.repository.CardapioRepository;
+import br.edu.lanchonete.service.CardapioService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,44 +22,38 @@ import java.util.List;
 @RequestMapping("/api/cardapio")
 public class CardapioController {
 
-    private final CardapioRepository repository;
+    private final CardapioService service;
 
-    public CardapioController(CardapioRepository repository) {
-        this.repository = repository;
+    public CardapioController(CardapioService service) {
+        this.service = service;
     }
 
     @GetMapping
     public List<CardapioItem> listar(
             @RequestParam(required = false) Integer categoriaId,
             @RequestParam(required = false) Boolean disponivel) {
-        return repository.listar(categoriaId, disponivel);
+        return service.listar(categoriaId, disponivel);
     }
 
     @GetMapping("/{id}")
     public CardapioItem buscar(@PathVariable int id) {
-        return repository.buscar(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Item do cardápio " + id + " não encontrado"));
+        return service.buscar(id);
     }
 
     @PostMapping
     public ResponseEntity<CardapioItem> criar(@Valid @RequestBody CardapioRequest request) {
-        CardapioItem criado = repository.criar(request);
+        CardapioItem criado = service.criar(request);
         return ResponseEntity.created(URI.create("/api/cardapio/" + criado.codigoItem())).body(criado);
     }
 
     @PutMapping("/{id}")
     public CardapioItem atualizar(@PathVariable int id, @Valid @RequestBody CardapioRequest request) {
-        if (!repository.atualizar(id, request)) {
-            throw new ResourceNotFoundException("Item do cardápio " + id + " não encontrado");
-        }
-        return repository.buscar(id).orElseThrow();
+        return service.atualizar(id, request);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable int id) {
-        if (!repository.excluir(id)) {
-            throw new ResourceNotFoundException("Item do cardápio " + id + " não encontrado");
-        }
+        service.excluir(id);
         return ResponseEntity.noContent().build();
     }
 }
