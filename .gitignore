@@ -12,3 +12,7 @@ target/
 # Logs e arquivos gerados pelo Spring
 *.log
 HELP.md
+
+# Planos locais (não versionados)
+docs/plano.md
+docs/plano-relatorios-administrativos.md
