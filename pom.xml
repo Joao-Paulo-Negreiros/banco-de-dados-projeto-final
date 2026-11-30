@@ -22,7 +22,6 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
-    <!-- Apenas as dependências permitidas pelo plano: Web, JDBC, PostgreSQL, Validation e Lombok -->
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
