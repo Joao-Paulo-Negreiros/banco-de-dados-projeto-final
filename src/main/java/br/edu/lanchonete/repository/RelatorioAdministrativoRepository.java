@@ -13,6 +13,9 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -65,7 +68,7 @@ public class RelatorioAdministrativoRepository {
             SELECT codigo_pedido,
                    status::text AS status,
                    data,
-                   now() - data AS parado_a
+                   extract(epoch from now() - data) AS parado_segundos
             FROM pedidos
             WHERE status IN ('aberto', 'em_preparo')
               AND data < now() - make_interval(hours => :horas)
@@ -74,8 +77,8 @@ public class RelatorioAdministrativoRepository {
 
     private static final String TEMPO_ENTREGA = """
             SELECT count(*) AS concluidas,
-                   avg(data_entrega - data_saida) AS tempo_medio,
-                   max(data_entrega - data_saida) AS mais_lenta
+                   extract(epoch from avg(data_entrega - data_saida)) AS tempo_medio_segundos,
+                   extract(epoch from max(data_entrega - data_saida)) AS mais_lenta_segundos
             FROM entregas
             WHERE data_saida IS NOT NULL
               AND data_entrega IS NOT NULL
@@ -132,12 +135,12 @@ public class RelatorioAdministrativoRepository {
             rs.getInt("codigo_pedido"),
             rs.getString("status"),
             rs.getObject("data", LocalDateTime.class),
-            rs.getObject("parado_a", Duration.class));
+            duracao(rs, "parado_segundos"));
 
     private static final RowMapper<TempoEntrega> TEMPO_ENTREGA_MAPPER = (rs, rowNum) -> new TempoEntrega(
             rs.getLong("concluidas"),
-            rs.getObject("tempo_medio", Duration.class),
-            rs.getObject("mais_lenta", Duration.class));
+            duracao(rs, "tempo_medio_segundos"),
+            duracao(rs, "mais_lenta_segundos"));
 
     private static final RowMapper<EntregadorResumo> ENTREGADORES_MAPPER = (rs, rowNum) -> new EntregadorResumo(
             rs.getString("nome"),
@@ -153,6 +156,11 @@ public class RelatorioAdministrativoRepository {
             rs.getInt("codigo_cliente"),
             rs.getString("nome"),
             rs.getString("telefone"));
+
+    private static Duration duracao(ResultSet rs, String coluna) throws SQLException {
+        BigDecimal segundos = rs.getBigDecimal(coluna);
+        return segundos == null ? null : Duration.ofNanos(segundos.movePointRight(9).longValue());
+    }
 
     private final JdbcClient jdbcClient;
 
