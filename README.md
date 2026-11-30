@@ -23,6 +23,9 @@ cp .env.example .env
 docker compose up --build
 ```
 
+Depois que tudo subir, abra **http://localhost:5173** para usar o painel web
+(front-end). A API continua em http://localhost:8080.
+
 O banco é inicializado automaticamente com `sql/01_ddl.sql` e `sql/02_dml.sql`
 na primeira vez em que o volume é criado. O script `sql/03_relatorios.sql`
 **não** é executado na inicialização; suas consultas estão disponíveis nos
@@ -45,6 +48,7 @@ docker compose up --build
 
 | Serviço | Porta no host | Descrição |
 |---|---:|---|
+| `web` | 5173 | Front-end (painel da lanchonete) |
 | `api` | 8080 | API REST |
 | `db` | 5432 | PostgreSQL 16 |
 
@@ -55,6 +59,32 @@ docker compose up --build
 | `DB_PASSWORD` | `senha` | Senha do banco |
 | `DB_PORT` | `5432` | Porta publicada do Postgres |
 | `DB_URL` | `jdbc:postgresql://db:5432/lanchonete` | URL usada pela API |
+
+## Front-end
+
+Painel web em HTML, CSS e JavaScript puro (sem framework e sem build), na pasta
+`frontend/`. Ele consome a API REST e tem três telas:
+
+- **Cardápio**: CRUD completo da tabela `cardapio` (cadastrar, listar com
+  filtros, editar e excluir). Se o prato já está em algum pedido, o banco
+  bloqueia a exclusão e o painel oferece marcar o prato como indisponível.
+- **Categorias**: CRUD da tabela `categorias`.
+- **Relatórios**: busca por nome e preço (`WHERE` + `ILIKE`), pedidos por
+  status (`COUNT`, `MIN`, `MAX`, `SUM`, `GROUP BY`), pedidos detalhados
+  (`JOIN` de 6 tabelas) e os 9 relatórios administrativos.
+
+O quadro **SQL executado**, no rodapé, mostra o comando que o backend envia ao
+PostgreSQL em cada operação, com os valores preenchidos.
+
+Rodar só o front, sem Docker (com a API já no ar):
+
+```bash
+cd frontend
+python3 -m http.server 5173
+```
+
+O endereço da API fica em `frontend/js/config.js`. A porta 5173 já está
+liberada no CORS da API.
 
 ## Endpoints
 
@@ -180,6 +210,7 @@ docker compose exec -T db psql -U lanchonete -d lanchonete < sql/02_dml.sql
 ## Estrutura do projeto
 
 ```text
+frontend/        painel web (index.html, css/, js/, fonts/)
 docs/            modelo.dbml (fonte da verdade) e plano.md
 sql/             01_ddl.sql, 02_dml.sql, 03_relatorios.sql
 src/main/java/br/edu/lanchonete/
