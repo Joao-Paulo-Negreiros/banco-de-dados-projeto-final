@@ -1,6 +1,7 @@
 package br.edu.lanchonete.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +25,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> tratarValidacao(MethodArgumentNotValidException ex, HttpServletRequest request) {
         Map<String, String> campos = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(erro -> campos.put(erro.getField(), erro.getDefaultMessage()));
+        ApiError erro = ApiError.validacao("Erro de validação", request.getRequestURI(), campos);
+        return ResponseEntity.badRequest().body(erro);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiError> tratarParametros(ConstraintViolationException ex, HttpServletRequest request) {
+        Map<String, String> campos = new LinkedHashMap<>();
+        ex.getConstraintViolations().forEach(violacao ->
+                campos.put(violacao.getPropertyPath().toString(), violacao.getMessage()));
         ApiError erro = ApiError.validacao("Erro de validação", request.getRequestURI(), campos);
         return ResponseEntity.badRequest().body(erro);
     }
