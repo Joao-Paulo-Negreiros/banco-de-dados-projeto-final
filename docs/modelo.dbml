@@ -1,0 +1,110 @@
+// Modelo de dados: Lanchonete
+// Fonte da verdade para DDL, diagramas e API.
+// Reconstruído a partir do PDF lanchonete-dbml.pdf.
+// ATENÇÃO: o PDF não trazia marcações de PK/FK em texto, então os [pk] e os
+// Ref abaixo foram inferidos pelos nomes das colunas e pelas cardinalidades
+// do diagrama. Confira com o seu diagrama original.
+
+Enum status_pedido {
+  aberto
+  em_preparo
+  saiu_para_entrega
+  finalizado
+  cancelado
+}
+
+Enum status_entrega {
+  pendente
+  em_transito
+  entregue
+}
+
+Enum forma_pagamento {
+  dinheiro
+  pix
+  credito
+  debito
+}
+
+Table clientes {
+  codigo_cliente int [pk, increment]
+  nome varchar(100) [not null]
+  telefone varchar(20)
+}
+
+Table enderecos {
+  codigo_endereco int [pk, increment]
+  cliente_id int [not null]
+  cep varchar(10)
+  rua varchar(100)
+  numero varchar(10)
+  bairro varchar(50)
+  cidade varchar(50)
+}
+
+Table entregadores {
+  codigo_entregador int [pk, increment]
+  nome varchar(100) [not null]
+  telefone varchar(20)
+  ativo boolean [default: true]
+}
+
+Table categorias {
+  id int [pk, increment]
+  nome varchar(50) [not null]
+}
+
+Table cardapio {
+  codigo_item int [pk, increment]
+  categoria_id int [not null]
+  nome_prato varchar(100) [not null]
+  descricao varchar(255)
+  preco decimal(10,2) [not null]
+  disponivel boolean [default: true]
+}
+
+Table pedidos {
+  codigo_pedido int [pk, increment]
+  cliente_id int [not null]
+  endereco_id int [not null]
+  data timestamp [default: `now()`]
+  status status_pedido [default: 'aberto']
+  valor_total decimal(10,2)
+  observacao varchar(255)
+}
+
+Table itens_pedido {
+  id int [pk, increment]
+  pedido_id int [not null]
+  item_id int [not null]
+  quantidade int [not null]
+  preco_unitario decimal(10,2) [not null]
+}
+
+Table entregas {
+  id int [pk, increment]
+  pedido_id int [not null, unique]
+  entregador_id int [not null]
+  status status_entrega [default: 'pendente']
+  data_saida timestamp
+  data_entrega timestamp
+}
+
+Table pagamentos {
+  id int [pk, increment]
+  pedido_id int [not null]
+  forma_pagamento forma_pagamento [not null]
+  valor decimal(10,2) [not null]
+  data_pagamento timestamp
+}
+
+// Relacionamentos (inferidos)
+Ref: enderecos.cliente_id > clientes.codigo_cliente
+Ref: pedidos.cliente_id > clientes.codigo_cliente
+Ref: pedidos.endereco_id > enderecos.codigo_endereco
+Ref: cardapio.categoria_id > categorias.id
+Ref: itens_pedido.pedido_id > pedidos.codigo_pedido
+Ref: itens_pedido.item_id > cardapio.codigo_item
+Ref: entregas.pedido_id - pedidos.codigo_pedido
+Ref: entregas.entregador_id > entregadores.codigo_entregador
+Ref: pagamentos.pedido_id > pedidos.codigo_pedido
