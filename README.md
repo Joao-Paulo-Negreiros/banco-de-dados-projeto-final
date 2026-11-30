@@ -227,8 +227,10 @@ requests.http    coleção de chamadas
 
 ## Diagramas
 
-`docs/modelo.dbml` é a fonte da verdade do modelo e pode ser importado no
-dbdiagram.io para gerar o diagrama lógico. Os arquivos finais
-`docs/diagrama-conceitual.png` (via brModelo) e `docs/diagrama-logico.png`
-(via pgAdmin/DBeaver/dbdiagram.io), com suas fontes, são pendência manual
-fora deste repositório.
+- `docs/der_conceitual.png`: DER conceitual na notação de Heuser (a mesma do
+  brModelo), com entidades, relacionamentos, atributos e cardinalidades.
+- `docs/diagrama_logico.png`: modelo lógico com as 9 tabelas, colunas, tipos,
+  chaves primárias e estrangeiras, NOT NULL e UNIQUE, igual ao
+  `sql/01_ddl.sql`.
+- `docs/modelo.dbml`: o modelo em DBML, que pode ser importado no
+  dbdiagram.io.
