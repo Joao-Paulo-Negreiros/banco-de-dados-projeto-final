@@ -1,0 +1,14 @@
+# Build do Maven
+target/
+
+# Segredos e variáveis locais
+.env
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Logs e arquivos gerados pelo Spring
+*.log
+HELP.md
