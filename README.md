@@ -188,6 +188,7 @@ src/main/java/br/edu/lanchonete/
   exception/     handler global de erros
   model/         registros mapeados do banco
   repository/    JdbcClient + SQL nomeado
+  service/       regras de negócio (controller → service → repository)
 Dockerfile       build multi-stage (Maven/JDK 21 → JRE 21)
 docker-compose.yml   api + postgres:16
 requests.http    coleção de chamadas
