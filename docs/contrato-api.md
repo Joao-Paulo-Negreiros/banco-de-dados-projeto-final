@@ -132,7 +132,11 @@ Todos os campos acima são não nulos, exceto onde indicado.
 
 ## Erros
 
-Formato único para `400`, `404` e `409`:
+Existem dois formatos de erro. O front precisa tratar os dois.
+
+### Formato da API
+
+Usado em `404`, `409` e `400` de validação de corpo ou de parâmetro com valor fora da regra (ex.: `horas=0`).
 
 | Campo | Tipo | Nulo? |
 |---|---|---|
@@ -143,7 +147,20 @@ Formato único para `400`, `404` e `409`:
 | `path` | texto | não |
 | `campos` | objeto | sim |
 
-`campos` é um mapa `campo → mensagem` em erros de validação; nos demais é `null`.
+`campos` é um mapa `campo → mensagem` quando o erro é de validação; nos demais é `null`.
+
+### Formato do Spring
+
+Usado quando a requisição não pode ser interpretada: `id=abc`, `categoriaId=abc`, `precoMin=abc`, `disponivel=abc` ou JSON quebrado.
+
+| Campo | Tipo | Nulo? |
+|---|---|---|
+| `timestamp` | date-time | não |
+| `status` | inteiro | não |
+| `error` | texto | não |
+| `path` | texto | não |
+
+Aqui não vem `message` nem `campos`. O front deve mostrar uma mensagem genérica.
 
 ## Endpoints
 
@@ -165,7 +182,7 @@ Exemplo de listagem:
 
 `Location` do POST: `/api/categorias/4`.
 
-Regra: excluir categoria que ainda tem itens no cardápio retorna `409`.
+Regras: excluir categoria que ainda tem itens no cardápio retorna `409`. Criar ou alterar com um nome que já existe retorna `409`. `POST` e `PUT` usam o mesmo corpo (`CategoriaInput`).
 
 ### Cardápio
 
@@ -194,7 +211,7 @@ Exemplo de item:
 }
 ```
 
-Regra: excluir prato presente em `itens_pedido` retorna `409` com mensagem sugerindo enviar `disponivel: false` via `PUT`.
+Regras: excluir prato presente em `itens_pedido` retorna `409` com mensagem sugerindo enviar `disponivel: false` via `PUT`. Não pode haver dois pratos com o mesmo nome na mesma categoria; se houver, `POST` e `PUT` retornam `409`. `POST` e `PUT` usam o mesmo corpo (`CardapioInput`).
 
 ### Relatórios
 
@@ -267,6 +284,30 @@ Exemplos:
 }
 ```
 
+`400` (parâmetro ou JSON inválido — formato do Spring):
+
+```json
+{
+  "timestamp": "2026-11-30T03:13:19.503+00:00",
+  "status": 400,
+  "error": "Bad Request",
+  "path": "/api/categorias/abc"
+}
+```
+
+`409` (nome duplicado):
+
+```json
+{
+  "timestamp": "2026-11-30T03:13:29.836650979Z",
+  "status": 409,
+  "error": "Conflict",
+  "message": "Conflito de integridade de dados.",
+  "path": "/api/categorias",
+  "campos": null
+}
+```
+
 `409` (prato usado em pedido):
 
 ```json
@@ -282,7 +323,9 @@ Exemplos:
 
 ## Resumo para o front
 
+- Nem todo `400` traz `campos`: se não houver `message`, mostrar mensagem genérica.
 - Tratar `campos` do erro `400` para mostrar mensagem por input.
+- `409` de nome duplicado usa a mensagem genérica; `409` de exclusão explica o motivo.
 - Usar o header `Location` do `POST` para navegar ao registro criado.
 - Não assumir que alguma lista tem itens: todas podem vir `[]`.
 - Durações vêm em formato ISO (`PT1H`); converter para texto legível na tela.
