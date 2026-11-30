@@ -1,9 +1,8 @@
 package br.edu.lanchonete.controller;
 
 import br.edu.lanchonete.dto.CategoriaRequest;
-import br.edu.lanchonete.exception.ResourceNotFoundException;
 import br.edu.lanchonete.model.Categoria;
-import br.edu.lanchonete.repository.CategoriaRepository;
+import br.edu.lanchonete.service.CategoriaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,42 +21,36 @@ import java.util.List;
 @RequestMapping("/api/categorias")
 public class CategoriaController {
 
-    private final CategoriaRepository repository;
+    private final CategoriaService service;
 
-    public CategoriaController(CategoriaRepository repository) {
-        this.repository = repository;
+    public CategoriaController(CategoriaService service) {
+        this.service = service;
     }
 
     @GetMapping
     public List<Categoria> listar() {
-        return repository.listar();
+        return service.listar();
     }
 
     @GetMapping("/{id}")
     public Categoria buscar(@PathVariable int id) {
-        return repository.buscar(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Categoria " + id + " não encontrada"));
+        return service.buscar(id);
     }
 
     @PostMapping
     public ResponseEntity<Categoria> criar(@Valid @RequestBody CategoriaRequest request) {
-        Categoria criada = repository.criar(request.nome());
+        Categoria criada = service.criar(request);
         return ResponseEntity.created(URI.create("/api/categorias/" + criada.id())).body(criada);
     }
 
     @PutMapping("/{id}")
     public Categoria atualizar(@PathVariable int id, @Valid @RequestBody CategoriaRequest request) {
-        if (!repository.atualizar(id, request.nome())) {
-            throw new ResourceNotFoundException("Categoria " + id + " não encontrada");
-        }
-        return repository.buscar(id).orElseThrow();
+        return service.atualizar(id, request);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable int id) {
-        if (!repository.excluir(id)) {
-            throw new ResourceNotFoundException("Categoria " + id + " não encontrada");
-        }
+        service.excluir(id);
         return ResponseEntity.noContent().build();
     }
 }

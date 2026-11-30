@@ -1,0 +1,116 @@
+@baseUrl = http://localhost:8080
+@catId = 1
+@itemId = 1
+
+### Listar categorias
+GET {{baseUrl}}/api/categorias
+Accept: application/json
+
+### Buscar categoria por id
+GET {{baseUrl}}/api/categorias/{{catId}}
+Accept: application/json
+
+### Criar categoria
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nome": "Sobremesas"
+}
+
+### Atualizar categoria
+PUT {{baseUrl}}/api/categorias/{{catId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nome": "Lanches e Sanduiches"
+}
+
+### Excluir categoria
+DELETE {{baseUrl}}/api/categorias/{{catId}}
+Accept: application/json
+
+### Listar cardápio completo (com nome da categoria)
+GET {{baseUrl}}/api/cardapio
+Accept: application/json
+
+### Listar cardápio filtrado por categoria
+GET {{baseUrl}}/api/cardapio?categoriaId=1
+Accept: application/json
+
+### Listar cardápio filtrado por disponibilidade
+GET {{baseUrl}}/api/cardapio?disponivel=true
+Accept: application/json
+
+### Listar cardápio com ambos os filtros
+GET {{baseUrl}}/api/cardapio?categoriaId=1&disponivel=true
+Accept: application/json
+
+### Buscar item do cardápio por id
+GET {{baseUrl}}/api/cardapio/{{itemId}}
+Accept: application/json
+
+### Criar item do cardápio
+POST {{baseUrl}}/api/cardapio
+Content-Type: application/json
+Accept: application/json
+
+{
+  "categoriaId": 1,
+  "nomePrato": "Sanduiche de Frango",
+  "descricao": "Frango grelhado",
+  "preco": 19.90,
+  "disponivel": true
+}
+
+### Atualizar item do cardápio
+PUT {{baseUrl}}/api/cardapio/{{itemId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "categoriaId": 2,
+  "nomePrato": "Pizza Quatro Queijos",
+  "descricao": "Molho e queijos",
+  "preco": 48.00,
+  "disponivel": true
+}
+
+### Excluir item do cardápio
+DELETE {{baseUrl}}/api/cardapio/{{itemId}}
+Accept: application/json
+
+### Relatório de itens por termo e preço mínimo
+GET {{baseUrl}}/api/relatorios/itens?termo=hamburger&precoMin=0
+Accept: application/json
+
+### Relatório de itens com termo vazio e preço mínimo
+GET {{baseUrl}}/api/relatorios/itens?termo=&precoMin=30
+Accept: application/json
+
+### Relatório de pedidos agrupados por status
+GET {{baseUrl}}/api/relatorios/pedidos-por-status
+Accept: application/json
+
+### Relatório detalhado de pedidos (JOIN)
+GET {{baseUrl}}/api/relatorios/pedidos-detalhados
+Accept: application/json
+
+### Exemplo de 404
+GET {{baseUrl}}/api/categorias/9999
+Accept: application/json
+
+### Exemplo de 400 (validação)
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nome": ""
+}
+
+### Exemplo de 409 (item presente em itens_pedido)
+DELETE {{baseUrl}}/api/cardapio/1
+Accept: application/json
