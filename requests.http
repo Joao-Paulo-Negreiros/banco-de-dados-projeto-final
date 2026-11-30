@@ -114,3 +114,47 @@ Accept: application/json
 ### Exemplo de 409 (item presente em itens_pedido)
 DELETE {{baseUrl}}/api/cardapio/1
 Accept: application/json
+
+### Admin: faturamento por mês
+GET {{baseUrl}}/api/relatorios/administrativos/faturamento-mensal
+Accept: application/json
+
+### Admin: pratos mais vendidos
+GET {{baseUrl}}/api/relatorios/administrativos/pratos-mais-vendidos
+Accept: application/json
+
+### Admin: pratos nunca pedidos
+GET {{baseUrl}}/api/relatorios/administrativos/pratos-nunca-pedidos
+Accept: application/json
+
+### Admin: clientes que mais consomem
+GET {{baseUrl}}/api/relatorios/administrativos/clientes-consumo
+Accept: application/json
+
+### Admin: pedidos parados (padrão 1 hora)
+GET {{baseUrl}}/api/relatorios/administrativos/pedidos-parados
+Accept: application/json
+
+### Admin: pedidos parados há mais de 3 horas
+GET {{baseUrl}}/api/relatorios/administrativos/pedidos-parados?horas=3
+Accept: application/json
+
+### Admin: tempo médio de entrega
+GET {{baseUrl}}/api/relatorios/administrativos/tempo-medio-entrega
+Accept: application/json
+
+### Admin: entregadores
+GET {{baseUrl}}/api/relatorios/administrativos/entregadores
+Accept: application/json
+
+### Admin: formas de pagamento
+GET {{baseUrl}}/api/relatorios/administrativos/formas-pagamento
+Accept: application/json
+
+### Admin: clientes sem endereço
+GET {{baseUrl}}/api/relatorios/administrativos/clientes-sem-endereco
+Accept: application/json
+
+### Exemplo de 400 (parâmetro inválido)
+GET {{baseUrl}}/api/relatorios/administrativos/pedidos-parados?horas=0
+Accept: application/json

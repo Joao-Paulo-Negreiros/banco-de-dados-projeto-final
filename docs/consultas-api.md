@@ -52,7 +52,19 @@ docker compose exec db psql -U lanchonete -d lanchonete
 
 ## Consultas administrativas
 
-Para rodar:
+Na API, todas ficam em `/api/relatorios/administrativos` e devolvem uma lista:
+
+- `GET /faturamento-mensal` — quanto foi faturado em cada mês.
+- `GET /pratos-mais-vendidos` — unidades vendidas e receita de cada prato.
+- `GET /pratos-nunca-pedidos` — itens do cardápio que nunca apareceram em pedido.
+- `GET /clientes-consumo` — pedidos e gasto total de cada cliente.
+- `GET /pedidos-parados?horas=1` — pedidos abertos ou em preparo há mais de X horas.
+- `GET /tempo-medio-entrega` — tempo médio e maior tempo das entregas concluídas.
+- `GET /entregadores` — entregas recebidas e entregues por entregador.
+- `GET /formas-pagamento` — quantidade e total movimentado por forma de pagamento.
+- `GET /clientes-sem-endereco` — clientes sem endereço cadastrado.
+
+Para rodar direto no banco:
 
 ```bash
 docker compose exec db psql -U lanchonete -d lanchonete
