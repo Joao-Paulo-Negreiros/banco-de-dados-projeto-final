@@ -9,7 +9,8 @@ Pacote base: br.edu.lanchonete
 - PROIBIDO: JPA, Hibernate, Spring Data, @Entity. Só JdbcClient + SQL à mão.
 - Nunca concatenar strings em SQL; sempre parâmetros nomeados.
 - Não adicionar dependências sem perguntar.
-- Código simples, comentado em português.
+- Código simples, sem comentários, salvo quando estritamente necessário
+  (ex.: requisito explícito do plano); se houver comentário, em português.
 - Modelo de dados: ver docs/modelo.dbml (fonte da verdade).
 
 ## Git
